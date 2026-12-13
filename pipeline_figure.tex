@@ -1,0 +1,74 @@
+% Ownership data processing flowchart (TikZ)
+% Compile on its own:  pdflatex ownership_processing_flow.tex
+% Or paste the tikzpicture into a figure in your paper (see note at the end).
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta}
+
+\definecolor{edge}{HTML}{8A8A8A}
+\definecolor{quiet}{HTML}{666666}
+\definecolor{accent}{HTML}{2F6FD0}
+\definecolor{accentfill}{HTML}{E9F0FB}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw=edge, rounded corners=3pt, minimum width=4.2cm,
+                minimum height=1.15cm, align=center, inner sep=4pt},
+    main/.style={box, draw=accent, fill=accentfill, line width=1pt,
+                 minimum width=6.4cm},
+    wide/.style={box, minimum width=6.4cm},
+    head/.style={font=\small\bfseries},
+    sub/.style={font=\scriptsize, text=quiet},
+    arr/.style={-{Stealth[length=2mm]}, draw=edge, line width=0.6pt},
+    lbl/.style={font=\scriptsize, text=quiet},
+    node distance=0.75cm and 1.3cm
+]
+
+% --- column headers
+\node[head] (h1) {SNF CHOW};
+\node[head, right=5.0cm of h1.center, anchor=center] (h2) {CHOW Owners};
+\node[head, right=5.0cm of h2.center, anchor=center] (h3) {All Owners};
+
+% --- raw releases
+\node[box, below=0.2cm of h1] (r1) {\textbf{81,286 rows}\\[-1pt]{\scriptsize\color{quiet} raw releases}};
+\node[box, below=0.2cm of h2] (r2) {\textbf{321,440 rows}\\[-1pt]{\scriptsize\color{quiet} raw releases}};
+\node[box, below=0.2cm of h3] (r3) {\textbf{8.33 million rows}\\[-1pt]{\scriptsize\color{quiet} raw releases}};
+
+% --- after cleaning
+\node[box, below=of r1] (c1) {\textbf{6,420 sales}\\[-1pt]{\scriptsize\color{quiet} after deduplication}};
+\node[box, below=of r2] (c2) {\textbf{11,374 owners}\\[-1pt]{\scriptsize\color{quiet} of buyers and sellers}};
+\node[box, below=of r3] (c3) {\textbf{15,534 owners}\\[-1pt]{\scriptsize\color{quiet} from 1.7M deduplicated records}};
+
+% --- linked table
+\node[main, below=1.4cm of c2] (j) {\textbf{Sales linked to owners}\\[-1pt]{\scriptsize 193,291 owner rows $\cdot$ 98\% of sales covered}};
+
+% --- analysis sample
+\node[wide, below=1.0cm of j] (a) {\textbf{2,524 treated $\cdot$ 11,427 comparison}\\[-1pt]{\scriptsize\color{quiet} facilities in the analysis sample}};
+
+% --- arrows
+\draw[arr] (r1) -- (c1);
+\draw[arr] (r2) -- (c2);
+\draw[arr] (r3) -- (c3);
+\draw[arr] (c1.south) |- node[lbl, pos=0.3, right] {enrollment ID} (j.west);
+\draw[arr] (c2.south) -- node[lbl, right] {enrollment ID} (j.north);
+\draw[arr] (c3.south) |- node[lbl, pos=0.3, left] {owner ID (flags)} (j.east);
+\draw[arr] (j) -- (a);
+
+\end{tikzpicture}
+\end{document}
+
+% --- Using it inside your paper instead of compiling separately:
+% In the preamble:  \usepackage{tikz} \usetikzlibrary{positioning,arrows.meta}
+%                   plus the four \definecolor lines above (needs xcolor, loaded by tikz)
+% Then:
+% \begin{figure}[t]
+%   \centering
+%   \resizebox{\linewidth}{!}{% copy everything from \begin{tikzpicture} to \end{tikzpicture}
+%   }
+%   \caption{Ownership data processing, from raw CMS releases to the analysis sample.}
+%   \label{fig:ownership-flow}
+% \end{figure}
+% Or compile this file to PDF and use \includegraphics{ownership_processing_flow.pdf}.

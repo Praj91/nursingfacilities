@@ -1,0 +1,516 @@
+\documentclass[sigconf,11pt]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\copyrightyear{}
+\acmYear{}
+\acmDOI{}
+\acmISBN{}
+\acmConference[CSE6242]{Course Project}{Fall 2026}{Georgia Tech}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\usepackage[compact]{titlesec}
+\usepackage{graphicx}
+\usepackage{stfloats}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{balance}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,shapes.geometric}
+\definecolor{proposalblue}{RGB}{88,82,247}
+\definecolor{preporange}{RGB}{255,157,72}
+\definecolor{analysisteal}{RGB}{66,164,164}
+\definecolor{visualgreen}{RGB}{0,153,18}
+\definecolor{reportpink}{RGB}{235,101,181}
+\definecolor{phasegray}{RGB}{102,102,102}
+\definecolor{deadline}{RGB}{255,75,78}
+\definecolor{gridgray}{RGB}{205,205,205}
+\makeatletter
+\def\@authorfont{\normalsize\sffamily}
+\makeatother
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.5ex \@plus -.5ex \@minus -.2ex}%
+  {0.8ex \@plus .2ex}%
+  {\normalfont\large\bfseries}}
+\makeatother
+\emergencystretch=2em
+\setlength{\parskip}{2pt plus 1pt}
+\usepackage{float}
+\usepackage{placeins}
+
+\begin{document}
+\raggedbottom
+\title{\Large Skilled Nursing Facility Ownership \& Short-Stay Outcomes - Team104}
+\subtitle{Final Report}
+\author{Tsion Yetwale (tyetwale3@gatech.edu), Anil Vegesna (avegesna9@gatech.edu), Samuel Bagaason (sbagaason3@gatech.edu), Liu Yang (lyang487@gatech.edu), Rishav Sinha (rishavsinha@gatech.edu), Prajwal Paudel (ppaudel8@gatech.edu)}
+\renewcommand{\shortauthors}{Group 104, et al.}
+\maketitle
+\pagestyle{plain}
+
+\section{Introduction}\label{introduction-1}
+
+Skilled nursing facilities (SNFs) provide post-acute care to patients recovering from hospitalization. Ownership changes are common, with more than 3,200 SNFs changing ownership between 2016 and 2021~\cite{Oliveira2024}. Private equity (PE) investment and other ownership structures have received increasing attention because of their associations with staffing levels, quality of care, and patient outcomes~\cite{gupta2024owner,Harrington2012,Braun2021,Borsa2023,Karamardian2024}. Previous research has examined changes in short-stay patient outcomes following SNF ownership transfers~\cite{Prusynski2023}, but understanding how these relationships differ across ownership categories and facility characteristics requires integrating multiple datasets. Furthermore, limitations in publicly available ownership records complicate the identification of complex ownership structures~\cite{Chen2024,GAO2023}.
+\section{Problem Definition}
+
+Estimating changes in SNF quality following ownership transitions presents several challenges. Facilities undergoing ownership changes may already differ in quality from those that do not, making simple before-and-after comparisons potentially misleading~\cite{Prusynski2023}. Additionally, CMS ownership data contain gaps and discrepancies that complicate the identification of PE and other ownership relationships~\cite{Chen2024,GAO2023}. Existing research has addressed ownership-related quality changes through retrospective statistical analyzes~\cite{Prusynski2023,Prusynski2025,Ryskina2024}, while public quality reporting systems primarily provide facility-level performance measures~\cite{Konetzka2021}. 
+The problem is limited understanding of how SNF ownership transitions between 2021 and 2025 are associated with changes in short-stay quality measures, and how these relationships differ across buyer types, facility characteristics, and geographic regions.
+
+We address two main research questions:
+
+\begin{enumerate}
+    \item \textbf{Historical Relationship:}
+    How do selected SNF quality measures and staffing change following ownership transitions between 2022--2025?
+
+    \begin{enumerate}
+        \item Do these changes differ from quality measure changes for facilities which did not change ownership over the same time period?
+        \item How do these patterns differ across dimensions such as buyer types and region?
+        \item Which measures and outcomes change the most, and do these changes move together?
+    \end{enumerate}
+
+    \item \textbf{Interactive Exploration:}
+    How can data about short-term stay quality outcomes and ownership changes be effectively visualized to better inform users interested in SNFs and encourage exploration?
+\end{enumerate}
+
+\section{Literature Survey}\label{literature-survey}
+
+Prior research has linked SNF ownership changes to quality of care and financial performance~\cite{gupta2024owner,Braun2021}. Specifically, for-profit and PE-owned SNFs have been found to have lower staffing levels and worse outcomes than non-profit and hospital-owned SNFs~\cite{Harrington2012,Grabowski2013,Rahman2016}. PE acquisitions of SNFs have been found to increase short-stay patient mortality and Medicare expenditures for short-stay patients~\cite{gupta2024owner}. Recent research has explored the financial structures of SNFs and the influence of PE firms and real estate investment trusts (REITs) on SNFs~\cite{Williams2024,ramesh2026hospitals}. Recent research has found that non-profit and hospital-owned SNFs have higher post-acute care quality than for-profit SNFs~\cite{Grabowski2013,Rahman2016}. However, the data used in these earlier studies were collected before 2019 and therefore do not reflect more recent ownership changes. HHS reported that there were 3,254 SNFs that changed ownership from January 2016 to December 2021~\cite{Oliveira2024}, but the quality of care provided by the newly acquired SNFs and the types of buyers were not examined in that report.
+
+Prior research using CMS change-of-ownership (CHOW) data from 2016 to 2019 found that facilities that changed owners had poorer quality of care prior to acquisition and that emergency department (ED) visits for patients discharged from these facilities increased after the acquisition~\cite{Prusynski2023}. Subsequent studies have extended the period examined to investigate the effects of SNF ownership changes on staffing~\cite{Prusynski2025} and star ratings~\cite{Ryskina2024}. However, these studies did not examine whether the effects differed by buyer type.
+
+While several publicly available websites provide facility information, including Care Compare and ownership trackers, they do not directly connect longitudinal SNF quality outcomes with ownership networks. Analyzing CMS SNF ownership data is also challenging because some PE transactions are missing and the available records do not fully capture complex ownership hierarchies~\cite{Chen2024,GAO2023}.
+
+
+
+
+\section{Method}
+
+Our approach combines data integration, historical statistical 
+analysis, post-sale outcome prediction, and interactive 
+visualization to examine how SNF quality measures vary following 
+ownership changes.
+
+\subsection{Innovations}
+
+\noindent\textbf{(1). Ownership measured at the time of sale, by role.}
+CMS ownership flags are incomplete and attach to anyone with a 
+stake in a facility. We linked buyer and seller information to 
+transaction records and added flags for buyer types, such as PE, 
+REIT, chain, and holding companies. We counted owners only if 
+they were present at the sale, and counted flags only when an 
+owner actually held it. As a separate, exploratory step, we 
+traced owner relationships across facilities to form candidate 
+ownership families. These families describe ownership 
+concentration and allowed for exploratory network visualizations
+
+\medskip
+
+\noindent\textbf{(2). Recent sales compared with matched look-alikes}
+We compared each 2022--2025 sale with five never-sold SNFs which 
+most resembled the sold SNF. We used this to calculate 
+differences-in-differences, and whether post-sale changes differed 
+by buyer profit status, chain, PE or REIT ownership, and deal type.
+
+\medskip
+
+\noindent\textbf{(3) Linked, interactive visualizations showing uncertainty:}
+The Tableau dashboard links a sales map, a sales-per-quarter 
+chart, an event-time chart, and a chart showing sold facilities' 
+average changes in measures compared to never-sold facilities 
+(change scores). Selecting a cohort, measure, or filter updates 
+multiple views, allowing users to explore and drill down into 
+visualizations of multiple short-term quality measures and 
+staffing measures \cite{Roberts2007}. The event-time chart and 
+change scores show 95\% intervals which update with filters 
+\cite{Hullman2020}.
+
+\subsection{Data Pipeline and Cleaning}
+
+Public CMS files (CHOW, CHOW Owners, All Owners, enrollments, 
+50 monthly Care Compare releases from 2022 to 2026, PBJ staffing, 
+claims, MDS and QRP measures, cost reports) plus NPPES and SEC 
+data are loaded into a shared SQLite database with Python and 
+transformed in SQL views . The CHOW file's 
+81,286 rows reduce to 6,420 distinct sales (2016 to 2026) 
+identified by the six-digit CCN, which buyer and seller share 
+in 99.9\% of sales. Owners on both sides are joined on 
+enrollment ID, and to All Owners through the owner ID (PAC ID), 
+counting only owners present at the sale, which covers 98\% of 
+sales (Fig.~\ref{fig:linking_sales}). PE, REIT, chain, 
+holding-company and acquisition-entity flags count only when 
+they belong to an owner, not a landlord, lender or manager. 
+Care Compare data are averaged to one row per facility per 
+quarter; PBJ staffing and turnover are moved back two quarters 
+to the period they describe, and suppressed values are treated 
+as missing. Because Care Compare data start in 2022 and 2026 
+has reported partial data, the study covers sales from 2022 
+to 2025.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{fig/Picture1.png}
+    \caption{Linking sales to buyer and seller owners.}
+    \label{fig:linking_sales}
+\end{figure}
+
+We cleaned identity tables (facilities, owners, SEC registrants 
+and NPPES providers) in OpenRefine, standardizing names and 
+addresses and merging only clear spelling variants.
+
+\subsection{Ownership Hierarchies and Families}
+
+A staged pipeline with manual-review checkpoints maps 22,656 
+raw PAC IDs to 11,328 owners, extracts about 1 million ownership 
+and control relationships, and traces 14,999 facilities to an 
+ultimate owner. Members sharing that owner form a family; 
+address-only or surname-only evidence never does. Each sale 
+is classified by comparing buyer and seller owners, and each 
+ownership group is typed (chain, nonprofit, government, PE, 
+REIT, public or unknown).
+
+\subsection{Effect Estimation, Grouping and Models}
+\label{sec:effect_estimation}
+
+\noindent\textbf{Matched comparison.}
+We matched each sale to five never-sold SNFs closest to it in 
+the year before the sale, first within the same state and 
+profit status, then on location, size, chain membership, star 
+ratings, nurse hours, occupancy, turnover and their recent 
+trend. The outcome for each sale is its change from baseline 
+(average of quarters $-4$ to $-1$, skipping the sale quarter) 
+minus the same change at its matches, for year 1 (quarters 
+$+1$ to $+4$) and year 2 ($+5$ to $+8$), across 13 outcomes; 
+claims measures use the 12-month window before against the 
+first full window after. Gaps are tracked quarter by quarter 
+from $-8$ to $+8$, and flat gaps before the sale check the 
+parallel-trends assumption
+
+\medskip
+
+\noindent\textbf{Buyer comparisons.}
+We grouped buyers six ways: profit status, seller-to-buyer 
+profit transition, chain, buyer's owners, seller-to-buyer 
+ownership change, ownership structure) and compared the groups on each 
+of 13 outcomes (78 total tests) with one-way ANOVA and 
+Kruskal--Wallis tests, Tukey pairs and $\eta^2$ effect sizes. 
+We applied Benjamini--Hochberg (BH) correction across all 
+tests and across the coefficients of linear regression. 
+A multi-factor (type II) ANOVA adds the starting rating 
+and year of sale. A within-deal regression compares sold 
+SNFs only (outcome on buyer group, starting value, year and 
+state), so the result does not depend on the matching.
+
+\medskip
+
+\noindent\textbf{Grouping and models.}
+We clustered sales into four deal archetypes by buyer makeup 
+with $k$-medoids, and facilities into six types by current 
+owners with $k$-means. Linear regression was used to predict 
+each outcome change using 60 predictors, 35 numerical and 
+25 categorical, known at sale (buyer and seller types, pre-sale 
+levels and trends, year, state; 75 columns after processing), 
+trained on 80\% of sales split by facility cluster and scored 
+on the remaining 20\% against a predict-the-average baseline. 
+Predictors with blank values for more than 40\% of sales are dropped 
+and other blanks were filled with the median.  
+In addition, variable selection was also performed with 
+Elastic net regression, tuned by 5-fold cross-validation 
+by facility.
+
+\subsection{Visualization}
+
+We built an interactive Tableau report to answer our second 
+research question. It is delivered as a packaged workbook 
+(\texttt{.twbx}) with embedded extracts built from the tables 
+and views in our SQLite database, and from the matched 
+analysis.The Tableau workbook has five tabs visualizing the CMS
+data for exploratory analysis (Fig.~\ref{fig:tableau_dashboards}): 
+\textbf{(1) Data \& Methodology:} a page introducing users 
+to the dataset 
+\textbf{(2) Changes in SNF Measures After a Change in Ownership:} 
+a sales map per 100 facilities, a sales-per-quarter column 
+chart that selects a sale cohort, an event-time chart of 
+change against never-sold facilities with confidence bands, 
+and a facility table sorted by change; 
+\textbf{(3) Which Measures Change After a Sale, and Do They 
+Move Together?:} change scores by measure with 95\% intervals 
+beside a Spearman correlation heatmap; 
+\textbf{(4) Decomposition tree:} bar charts showing the counts 
+of facilities in different categories, which drills down and 
+filters by clicking, and 
+\textbf{(5) Changes Post-Sale:} presenting the analysis from 
+section~\ref{sec:effect_estimation} and showing which measures 
+had the greatest differences-in-differences.
+
+The first 4 dashboards and the (5) share a common data build, 
+but use different comparison groups. The first four dashboards 
+compare sold facilities with all never-sold facilities over 
+the same quarters for sales from Q4 2021 onwards, while (5) 
+compared each sale with its five matched never-sold SNFs for 
+sales from 2022 onwards. Their estimates therefore slightly 
+differ. We planned an interactive ownership-network view, 
+but Tableau's network graph visualizations were limited and 
+did not perform well with large graphs.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{fig/dashboard.png}
+
+    \caption{Screenshots of dashboards (2), 
+    ``Changes in SNF Measures After a Change in Ownership'', 
+    and (5), ``Changes Post-Sale''}
+    \label{fig:tableau_dashboards}
+\end{figure}
+
+\FloatBarrier
+
+
+\section{Evaluation}
+
+\noindent\textbf{Testbed and questions.}
+Of the 6,420 sales, 2,728 have Care Compare data in the year 
+before the sale and could be matched, 2,683 have a year-1 
+change in ratings and staffing, and 1,940 a change in 
+short-stay claims outcomes. Our experiments are designed to answer six questions: Q1, is the comparison 
+fair; Q2, how and when do sold SNFs change; Q3, does the 
+buyer matter; Q4, can the change be predicted; Q5, which 
+measures move together and what ownership looks like.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{fig/Picture5.png}
+    \caption{Overlap of sale history, chain membership, and for-profit status among 14,941 SNFs. Counts with percent of total; 2,186 facilities (14.6\%) fall in none of the groups.}
+    \label{fig:venn_ownership}
+\end{figure}
+\medskip
+
+\noindent\textbf{E1. Who is sold, and is the comparison fair (Q1).}
+Sold SNFs were found to differ sharply from unsold ones (Fig.~\ref{fig:venn_ownership}).
+Today these sold SNFs are more often for-profit
+(91\% vs 65\%) and in a chain (83\% vs 60\%),
+and 45\% of for-profit SNFs have been sold since
+2016 (Fig.~\ref{fig:ownership_comparison}).On the buyer side, 39\% of sales 
+use an entity created for the acquisition, 9\% have a chain 
+owner, 3\% a REIT owner and 1\% a PE owner. Each sold SNFs 
+were 0.47 standard deviations (SD) worse on overall and 
+staffing ratings and 0.53 SD higher on turnover to itself 
+pre-sales. After matching to similar unsold SNFs, the gaps 
+shrink to 0.08 SD or less, except occupancy ($-0.18$) and 
+turnover ($+0.11$), and 99\% of sales were matched within 
+the same state and profit status.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{fig/Picture6.png}
+    \caption{Share of SNFs with each trait, for the 5,483 SNFs sold at least once since 2016 (dark bars) and the 9,458 never-sold SNFs (hatched bars).}
+    \label{fig:ownership_comparison}
+\end{figure}
+\medskip
+
+\noindent\textbf{E2. Change after a sale (Q2).}
+One year after the sale, sold SNFs fell behind their matches 
+on 10 of 13 measures, all significant at 95\% 
+(Table~\ref{tab:matched_snf_gap}). Staffing moved most: $-0.40$ 
+stars on the staffing rating ($-0.45$ SD), $+5.1$ points 
+of nursing staff turnover, $-0.10$ nurse hours and $-0.03$ 
+RN hours per resident day. The overall rating fell 0.16 
+stars and inspection results worsened ($+7.9$ survey points, 
+$+0.9$ deficiencies). Rehospitalization, outpatient ED 
+visits and occupancy did not change. The gap does not close 
+in year 2 (Table~\ref{tab:matched_snf_gap}): staffing stays 
+down, turnover eases but stays high, inspection-based gaps 
+at least double, and the overall rating drop doubles to 
+$-0.32$ stars. Occupancy rises about 2 points while staffing 
+falls, which suggests buyers fill beds without adding staff 
+in proportion.
+
+In short, buyers appear to cut staff first, and rating decline 
+follow. Quarter by quarter, sold and matched SNFs move together 
+before the sale but the staffing rating then drops in the sale 
+quarter itself ($-0.22$), bottoms at $-0.47$ stars by quarter 3, 
+while turnover peaks at $+6.3$ points in quarter 2. The overall 
+rating falls to $-0.31$ stars by quarter 5 and stays there. 
+The health survey score is the exception: it was already 
+worsening before the sale, so part of its rise continues an 
+existing trend.
+
+\medskip
+
+\begin{table}[H]
+    \centering
+    \caption{Gap against matched SNFs in year 1 and year 2 
+    (* significant at 95\%).}
+    \label{tab:matched_snf_gap}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{p{0.50\columnwidth}cc}
+        \hline
+        \textbf{Outcome} & \textbf{Year 1} & \textbf{Year 2} \\
+        \hline
+        Staffing rating (stars)
+            & $-0.40^{*}$ & $-0.36^{*}$ \\
+        Nursing staff turnover (points)
+            & $+5.1^{*}$ & $+2.7^{*}$ \\
+        Total nurse hours per resident day
+            & $-0.10^{*}$ & $-0.12^{*}$ \\
+        Overall rating (stars)
+            & $-0.16^{*}$ & $-0.32^{*}$ \\
+        Health inspection rating (stars)
+            & $-0.09^{*}$ & $-0.26^{*}$ \\
+        Health survey score (higher is worse)
+            & $+7.9^{*}$ & $+16.8^{*}$ \\
+        Occupancy (share of beds)
+            & $0.00$ & $+0.02^{*}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\FloatBarrier
+
+
+\noindent\textbf{E3. Does the buyer matter (Q3).}
+For sold SNFs, almost every buyer group falls behind its 
+matches, but the differences between groups are small. 
+Of 78 outcome-by-grouping tests, 20 are significant at 
+$p < 0.05$ and 15 survive the BH correction; all 15 relate 
+to staffing, nurse hours, RN hours, turnover or (once) 
+occupancy. Buyer profit status is linked to staffing decrease 
+but only weakly (explaining 0.9 to 2.9\% of the variation 
+in the staffing measures) and the seller-to-buyer profit 
+only increases the effect up to 4.4\%. Both stay significant 
+after adding the starting rating and year.
+
+Nonprofit buyers lose more staffing than for-profit buyers
+($-0.76$ vs $-0.33$ stars; turnover $+9.6$ vs $+4.3$ points),
+and nonprofit-to-for-profit sales lose most ($-0.98$ stars,
+$n = 49$) (Table~\ref{tab:buyer_year1}). Nonprofit-to-nonprofit sales also lose more than 
+for-profit deals; many are mergers or divestitures of 
+struggling homes with more staff to lose. Holding-company 
+buyers differ only on inspections (survey score $+11.7$ 
+vs $+5.5$ for direct owners), which does not survive the 
+BH correction. For the overall rating, buyer profit status 
+($p = 0.13$), chain ownership ($p = 0.62$) and holding-company 
+structure ($p = 0.14$) are not significant; in the multi-factor 
+model only the starting rating and year of sale matter 
+(buyer profit status $p = 0.39$), and comparing sold SNFs 
+only gives the same answer (deal type $p = 0.14$). The 28 
+sales with a PE owner fall further by year 2 (overall 
+$-0.75$ vs $-0.31$ stars) and the 108 with a REIT owner 
+show a deeper year-2 staffing drop ($-0.71$ vs $-0.35$), 
+but both groups are too small to separate from noise.
+
+The starting point at sale matters more than the buyer. 
+SNFs starting at 1 to 2 stars hold even, 2 to 4 stars lose 
+about 0.2 and 4 to 5 stars about 0.3 in every deal type, 
+partly because of the five-star cap. By region, the state 
+matters only for nurse hours, where it is the strongest 
+predictor (E4).
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Change in staffing rating and staff turnover in the first year after sale, by buyer type.}
+    \label{tab:buyer_year1}
+    \begin{tabular}{lrrr}
+        \toprule
+        Buyer type & Staffing & Turnover & Sales \\
+                   & (stars)  & (points) &       \\
+        \midrule
+        For-profit buyer                 & $-0.33$ & $+4.3$ & 2,212 \\
+        Nonprofit buyer                  & $-0.76$ & $+9.6$ & 407 \\
+        Nonprofit sold to for-profit     & $-0.98$ & $+4.3$ & 49 \\
+        Owners include individuals       & $-0.45$ & $+6.1$ & 1,499 \\
+        Company owners only              & $-0.34$ & $+3.9$ & 957 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\medskip
+
+\noindent\textbf{E4. Model prediction (Q4).}
+Linear regression model with 75 predictors performed the
+best with test MAE of 0.63 stars (Table~\ref{tab:model_scores}),
+barely higher than predicting the training mean for every
+sale (MAE 0.67) (Table~\ref{tab:model_scores}). Elastic net kept 9 of the 75 predictors and did slightly worse (MAE 0.65), so both models were not as useful in predicting outcome of an individual sale. We then grouped deals and facilities. The four deal archetypes overlap: individual owners buying 
+through a holding company and a new acquisition entity 
+(39\%), organization buyers with no individual owners 
+(32\%), individual owners buying directly (21\%) and 
+chain-owned buyers (9\%). Among facility types, for-profit 
+chains owned through holding companies were sold most 
+(65\%) and rate lowest (2.68 stars), while nonprofits were 
+sold least (8\%) and rate highest (3.57 stars). When using grouped deals and facilities as predictors there was no significant improvement to model performance. 
+\begin{table}[H]
+  \centering
+  \caption{Prediction of the year-1 change in overall star rating (test set of 538 sales).}
+  \label{tab:model_scores}
+  \begin{tabular}{lccc}
+    \toprule
+    Model & Test RMSE & Test MAE \\
+    \midrule
+    Linear regression  & 0.83 & 0.63 \\
+    Elastic net  & 0.84 & 0.65 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\medskip
+
+\noindent\textbf{E5. Measures, families and dashboard (Q5)}
+In the dashboard's change scores against never-sold facilities, 
+staffing measures worsened by 0.2 to 0.26 SD while MDS and 
+claims measures stayed near zero; Spearman correlations 
+between change scores are mostly below 0.2, the strongest 
+being RN hours with total nurse hours (0.35). The ownership 
+pipeline produced 16,926 candidate families; the largest 
+controls only 1.3\% of facilities, 36\% of ownership groups 
+cannot be typed, and 839 of the 1,800 classifiable sales 
+share a controlling person or family on both sides. Linkage 
+accuracy (proposal target F1 $\geq 0.85$) awaits the 
+probabilistic model. 
+
+\FloatBarrier
+
+
+\section{Conclusions and Discussion}
+
+One year after a sale, SNFs fall behind similar unsold SNFs 
+on staffing, inspections and star ratings: the staffing 
+rating drops by 0.40 stars and turnover rises 5 points almost 
+immediately, inspection results and the overall rating keep 
+worsening into year 2, and short-stay hospital outcomes do 
+not change. Who buys matters little: buyer profit status is 
+linked to the size of the staffing loss but explains under 
+5\% of the variation, and a facility's starting level 
+predicts its change far better than who bought it, although 
+even the best model explains only 8\% of the year-1 change 
+in overall rating.
+
+\medskip
+
+\noindent\textbf{Limitations:}
+Results are associations, not causal effects, since buyers 
+choose which facilities to buy and matching cannot rule out 
+selection bias for SNF being sold. That is a sale acts as early warning for 
+staffing ratings decline and turnover increase which could be a factor in the SNFs sales. Other limitation are lag in inspection ratings and claims windows, lack of pre-sale data for sales before 2022. Additionally PE and REIT buyers are rare and undercounted and the ownership families could not be deciphered to properly add missing flags.
+
+\medskip
+
+\noindent\textbf{Future work:}
+Validate the families and use them as buyer labels, add the 
+seller's ownership structure and MDS short-stay measures, 
+load archived Care Compare data to study the 3,494 sales 
+from 2016 to 2021, add the ownership network view, and 
+finish the usability study.
+
+\medskip
+
+\noindent\textbf{Effort statement.}
+All team members have contributed a similar amount of effort.
+
+\clearpage
+\nocite{*}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+
+\end{document}

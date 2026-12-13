@@ -1,0 +1,191 @@
+% Project plan figure (standalone)
+% Compile:   pdflatex project_plan.tex   ->  project_plan.pdf
+% Use in the paper:
+%   \begin{figure*}[t]
+%     \centering
+%     \includegraphics[width=\textwidth]{project_plan.pdf}
+%     \caption{...}
+%     \label{fig:project-plan}
+%   \end{figure*}
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+% Same font as acmart (Linux Libertine); skipped if not installed
+\IfFileExists{libertine.sty}{\usepackage[tt=false]{libertine}}{}
+\usepackage{xcolor}
+\usetikzlibrary{calc,shapes.geometric}
+
+\definecolor{proposalblue}{RGB}{88,82,247}
+\definecolor{preporange}{RGB}{255,157,72}
+\definecolor{analysisteal}{RGB}{66,164,164}
+\definecolor{visualgreen}{RGB}{0,153,18}
+\definecolor{reportpink}{RGB}{235,101,181}
+\definecolor{phasegray}{RGB}{102,102,102}
+\definecolor{deadline}{RGB}{255,75,78}
+\definecolor{gridgray}{RGB}{205,205,205}
+
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{10.7}{11.1}\selectfont]
+  \tikzset{
+    panel/.style={x=0.78cm,y=-0.435cm},
+    taskbar/.style={draw=none},
+    phasebar/.style={draw=none,fill=phasegray},
+    group/.style={font=\bfseries},
+    deadline mark/.style={diamond,draw=none,fill=deadline,
+      minimum width=0.18cm,minimum height=0.31cm,inner sep=0pt}
+  }
+
+  % Shared helpers; coordinates are in weekly columns and task rows.
+  \newcommand{\weekheader}{%
+    \draw[black,line width=.45pt] (0,-1) rectangle (8,0);
+    \foreach \x in {1,...,7} \draw[black,line width=.35pt] (\x,-1)--(\x,0);
+    \foreach \x/\d in {0.5/O12,1.5/19,2.5/26,3.5/N2,4.5/9,5.5/16,6.5/23,7.5/30}
+      \node at (\x,-.5) {\d};
+  }
+  \newcommand{\grid}[1]{%
+    \draw[black,line width=.45pt] (0,0) rectangle (8,#1);
+    \foreach \x in {1,...,7} \draw[gridgray,line width=.35pt] (\x,0)--(\x,#1);
+  }
+  \newcommand{\labelat}[3][]{\node[anchor=east,#1] at (-.18,#2+.52) {#3};}
+  \newcommand{\barat}[5][]{\path[taskbar,fill=#5,#1] (#2,#4+.24) rectangle (#3,#4+.79);}
+  \newcommand{\phaseat}[3]{\path[phasebar] (#1,#3+.42) rectangle (#2,#3+.62);}
+  \newcommand{\diamondat}[2]{\node[deadline mark] at (#1,#2+.52) {};}
+
+  % -------------------- (a) Original plan --------------------
+  \begin{scope}[shift={(6.05,1.45)},panel]
+    \node[font=\bfseries\fontsize{12.8}{14}\selectfont,anchor=south west]
+      at (-3.23,-1.72) {(a) Original plan (proposal, Oct. 2026)};
+    \weekheader
+    \grid{20}
+
+    \labelat[group]{0}{1 Proposal}
+    \phaseat{.02}{1.70}{0}
+    \labelat{1}{Draft proposal (All)}
+    \barat{0}{1.00}{1}{proposalblue}
+    \labelat{2}{Finalize proposal (All)}
+    \barat{.56}{1.00}{2}{proposalblue}
+    \labelat{3}{Slide deck + video (Sam)}
+    \barat{1.00}{1.56}{3}{proposalblue}
+    \labelat{4}{Peer feedback (All)}
+    \barat{.82}{1.27}{4}{proposalblue}
+
+    \labelat[group]{5}{2 Data prep \& analysis}
+    \phaseat{.42}{3.62}{5}
+    \labelat{6}{Acquire datasets (Sam, Prajwal, Rishav)}
+    \barat{.42}{2.00}{6}{preporange}
+    \labelat{7}{Build SQL database (All)}
+    \barat{.42}{2.58}{7}{preporange}
+    \labelat{8}{Explore data (All)}
+    \barat{1.28}{3.00}{8}{preporange}
+    \labelat{9}{Clean \& preprocess (Sam)}
+    \barat{1.70}{2.72}{9}{preporange}
+    \labelat{10}{Integrate datasets (All)}
+    \barat{1.70}{3.60}{10}{preporange}
+
+    \labelat[group]{11}{3 Visualization \& testing}
+    \phaseat{3.00}{6.02}{11}
+    \labelat{12}{Design UI layout (Sam, Anil)}
+    \barat{3.00}{3.60}{12}{visualgreen}
+    \labelat{13}{Build visualizations (Sam, Anil)}
+    \barat{3.00}{6.00}{13}{visualgreen}
+    \labelat{14}{Interactive controls (Sam, Anil)}
+    \barat{4.00}{6.00}{14}{visualgreen}
+    \labelat{15}{Refine from feedback (Sam, Anil)}
+    \barat{4.70}{6.00}{15}{visualgreen}
+    \labelat{16}{Submit progress report}
+    \diamondat{3.65}{16}
+    \labelat{17}{Final report (All)}
+    \barat{5.56}{7.00}{17}{reportpink}
+    \labelat{18}{Final pres. + video (All)}
+    \barat{6.56}{7.00}{18}{reportpink}
+    \labelat{19}{Final submission}
+    \diamondat{7.66}{19}
+  \end{scope}
+
+  % -------------------- (b) Detailed revised schedule --------------------
+  % One horizontal unit is one week, beginning Monday, Oct. 5, 2026.
+  \begin{scope}[shift={(20.50,1.45)},x=.58cm,y=-.34cm,
+                font=\fontsize{7.6}{8.1}\selectfont]
+    \node[font=\bfseries\fontsize{12.8}{14}\selectfont,anchor=south west]
+      at (-5.15,-2.20) {(b) Revised plan (Oct.--Dec. 2026)};
+
+    \draw[black,line width=.45pt] (0,-1) rectangle (8.86,0);
+    \foreach \x in {1,...,8}
+      \draw[black,line width=.35pt] (\x,-1)--(\x,0);
+    \foreach \x/\d in {0.5/O5,1.5/12,2.5/19,3.5/26,4.5/N2,
+                         5.5/9,6.5/16,7.5/23,8.43/30}
+      \node at (\x,-.5) {\d};
+
+    \draw[black,line width=.45pt] (0,0) rectangle (8.86,29);
+    \foreach \x in {1,...,8}
+      \draw[gridgray,line width=.35pt] (\x,0)--(\x,29);
+
+    \labelat[group]{0}{1 Proposal development}
+    \phaseat{.57}{1.72}{0}
+    \labelat{1}{Draft proposal (All)}
+    \barat{.57}{1.14}{1}{proposalblue}
+    \labelat{2}{Finalize proposal (Liu)}
+    \barat{1.00}{1.29}{2}{proposalblue}
+    \labelat{3}{Presentation slide deck (Tsion, Anil)}
+    \barat{1.29}{1.72}{3}{proposalblue}
+    \labelat{4}{Presentation video (Sam; backup: Anil)}
+    \barat{1.29}{1.72}{4}{proposalblue}
+    \labelat{5}{Proposal peer feedback (All)}
+    \barat{1.43}{1.72}{5}{proposalblue}
+
+    \labelat[group]{6}{2 Data preparation \& analysis}
+    \phaseat{.86}{6.72}{6}
+    \labelat{7}{Acquire project datasets (Sam, Prajwal)}
+    \barat{.86}{2.00}{7}{preporange}
+    \labelat{8}{Explore and understand data (All)}
+    \barat{1.57}{3.00}{8}{preporange}
+    \labelat{9}{Create initial SQL database (Prajwal, Sam)}
+    \barat{.86}{2.29}{9}{preporange}
+    \labelat{10}{Clean and preprocess data (Prajwal, Sam, Rishav)}
+    \barat{2.14}{6.72}{10}{preporange}
+    \labelat{11}{Integrate datasets (Prajwal, Sam, Rishav)}
+    \barat{2.14}{6.72}{11}{preporange}
+    \labelat{12}{Clean ownership data (Tsion, Rishav, Prajwal)}
+    \barat{2.14}{6.72}{12}{preporange}
+    \labelat{13}{Correlation/regression/clustering (Prajwal, Sam, Rishav)}
+    \barat{4.14}{6.72}{13}{analysisteal}
+
+    \labelat[group]{14}{3 Progress report}
+    \phaseat{3.57}{4.72}{14}
+    \labelat{15}{Draft progress report (Tsion, Anil, Liu)}
+    \barat{3.57}{4.43}{15}{analysisteal}
+    \labelat{16}{Report review/revision (Tsion, Anil, Liu)}
+    \barat{3.86}{4.72}{16}{analysisteal}
+    \labelat{17}{Submit progress report (All)}
+    \diamondat{4.57}{17}
+
+    \labelat[group]{18}{4 Interactive visualization \& testing}
+    \phaseat{4.00}{6.72}{18}
+    \labelat{19}{Design UI layout and interactions (Sam, Anil)}
+    \barat{4.00}{4.72}{19}{visualgreen}
+    \labelat{20}{Develop interactive visualizations (Sam, Anil)}
+    \barat{4.00}{6.72}{20}{visualgreen}
+    \labelat{21}{Implement interactive controls (Sam, Anil)}
+    \barat{5.29}{6.72}{21}{visualgreen}
+    \labelat{22}{Refine UI from testing/feedback (Sam, Anil)}
+    \barat{5.86}{6.72}{22}{visualgreen}
+
+    \labelat[group]{23}{5 Documentation \& final delivery}
+    \phaseat{6.86}{8.72}{23}
+    \labelat{24}{Prepare final report (All)}
+    \barat{6.86}{8.43}{24}{reportpink}
+    \labelat{25}{Prepare poster presentation (All)}
+    \barat{7.43}{8.43}{25}{reportpink}
+    \labelat{26}{Prepare final video presentation (All)}
+    \barat{7.86}{8.43}{26}{reportpink}
+    \labelat{27}{Record final video (All)}
+    \barat{7.86}{8.43}{27}{reportpink}
+    \labelat{28}{Complete final submission (All)}
+    \diamondat{8.57}{28}
+
+    % The reference schedule marks Nov. 5 with a vertical magenta line.
+    \draw[deadline,dashed,line width=.55pt,dash pattern=on 3pt off 3pt]
+      (4.43,0)--(4.43,29);
+    \node[anchor=north] at (4.43,29.08) {Nov. 5};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
